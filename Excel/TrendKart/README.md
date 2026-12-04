@@ -243,6 +243,6 @@ graph LR
 
 ## 👨‍💻 Project Information
 
-- **Analyst**: Mohammed Afraan
+- **Analyst**: Hari Kisan Surjith B.S
 - **Tooling**: Microsoft Excel (Office 365)
 - **Domain**: Fashion & Apparel Omnichannel Enterprise Analytics
