@@ -270,6 +270,6 @@ graph TD
 
 ## 👨‍💻 Project Information
 
-- **Analyst**: Mohammed Afraan
+- **Analyst**: Hari Kisan Surjith B.S
 - **Tooling**: Microsoft Excel (Office 365)
 - **Dataset Domain**: Supermarket & FMCG Retail Analytics
