@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demand-Based Transport Fleet Optimization and Scheduling System</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="/static/css/style.css?v=4.0">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- ============================================== -->
+        <!-- LEFT SIDEBAR NAVIGATION                        -->
+        <!-- ============================================== -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="15" rx="3"></rect>
+                        <path d="M7 18v2"></path>
+                        <path d="M17 18v2"></path>
+                        <circle cx="7" cy="14" r="1.5"></circle>
+                        <circle cx="17" cy="14" r="1.5"></circle>
+                        <path d="M3 9h18"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="brand-title">Fleet Optimizer</h2>
+                    <span class="brand-subtitle">& Scheduling System</span>
+                </div>
+            </div>
+
+            <!-- Left Navigation Tabs -->
+            <nav class="sidebar-nav">
+                <button class="sidebar-nav-item active" data-tab="tab-bunching">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <span>1. Bus Bunching</span>
+                </button>
+
+                <button class="sidebar-nav-item" data-tab="tab-demand">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    <span>2. Passenger Demand</span>
+                </button>
+
+                <button class="sidebar-nav-item" data-tab="tab-allocation">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M16 3h5v5"></path>
+                        <path d="M4 20L21 3"></path>
+                        <path d="M21 16v5h-5"></path>
+                        <path d="M15 15l6 6"></path>
+                        <path d="M4 4l5 5"></path>
+                    </svg>
+                    <span>3. Fleet Allocation</span>
+                </button>
+
+                <button class="sidebar-nav-item" data-tab="tab-what-if">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10 2v7.31"></path>
+                        <path d="M14 9.3V2"></path>
+                        <path d="M8.5 2h7"></path>
+                        <path d="M14 9.3a6.5 6.5 0 1 1-4 0"></path>
+                        <path d="M5.52 16h12.96"></path>
+                    </svg>
+                    <span>4. What-If Analysis</span>
+                </button>
+            </nav>
+
+            <!-- Sidebar Footer Status -->
+            <div class="sidebar-footer">
+                <div class="sidebar-status-indicator">
+                    <span class="status-indicator"></span>
+                    <span class="status-text">Operations Center Online</span>
+                </div>
+                <div class="sidebar-models-tag">
+                    <span>Live Fleet Dispatch Intelligence</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ============================================== -->
+        <!-- MAIN CONTENT AREA (RIGHT)                      -->
+        <!-- ============================================== -->
+        <div class="main-wrapper">
+            <!-- Compact Header -->
+            <header class="top-header">
+                <div>
+                    <h1 class="header-module-title" id="module-header-title">1. Bus Bunching Prediction</h1>
+                    <p class="header-module-desc" id="module-header-desc">Headway Regularity, Delay Telemetry & Early Spacing Warning</p>
+                </div>
+                <div class="header-status">
+                    <span class="clock-badge" id="system-clock">08:00 AM</span>
+                </div>
+            </header>
+
+            <!-- Compact Shared Filter Area (NON-SCROLLABLE DATE PICKER) -->
+            <section class="filter-bar">
+                <div class="filter-group">
+                    <label for="filter-date">Date</label>
+                    <!-- Clean non-scrollable native date picker -->
+                    <input type="date" id="filter-date" class="form-control" value="2026-01-01" min="2026-01-01" max="2026-12-31">
+                </div>
+                <div class="filter-group">
+                    <label for="filter-hour">Time / Hour</label>
+                    <select id="filter-hour" class="form-control">
+                        <option value="6">06:00 AM</option>
+                        <option value="7">07:00 AM</option>
+                        <option value="8" selected>08:00 AM (Peak)</option>
+                        <option value="9">09:00 AM (Peak)</option>
+                        <option value="10">10:00 AM</option>
+                        <option value="11">11:00 AM</option>
+                        <option value="12">12:00 PM</option>
+                        <option value="13">01:00 PM</option>
+                        <option value="14">02:00 PM</option>
+                        <option value="15">03:00 PM</option>
+                        <option value="16">04:00 PM</option>
+                        <option value="17">05:00 PM (Peak)</option>
+                        <option value="18">06:00 PM (Peak)</option>
+                        <option value="19">07:00 PM</option>
+                        <option value="20">08:00 PM</option>
+                        <option value="21">09:00 PM</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filter-service">Service Class</label>
+                    <select id="filter-service" class="form-control">
+                        <option value="All" selected>All Classes</option>
+                        <option value="Local">Local (City)</option>
+                        <option value="Regional">Regional</option>
+                        <option value="Intercity">Intercity</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filter-route">Corridor / Route</label>
+                    <select id="filter-route" class="form-control">
+                        <option value="All" selected>All Corridors (12 Routes)</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- Main Content Panes -->
+            <main class="content-body">
+                <!-- ============================================== -->
+                <!-- TAB 1: BUS BUNCHING PREDICTION MODULE          -->
+                <!-- ============================================== -->
+                <div id="tab-bunching" class="tab-pane active">
+                    <!-- Compact KPI Strip -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <span class="kpi-label">Active Monitored Trips</span>
+                            <div class="kpi-value" id="kpi-bunching-total">0</div>
+                            <span class="kpi-sub">Filtered operational window</span>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-label">Bunching Events Detected</span>
+                            <div class="kpi-value text-danger" id="kpi-bunching-count">0</div>
+                            <span class="kpi-sub">Headway gap below normal spacing</span>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-label">Bunching Risk Rate</span>
+                            <div class="kpi-value" id="kpi-bunching-rate">0.0%</div>
+                            <span class="kpi-sub">Real-time spacing risk probability</span>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-label">System Stability Status</span>
+                            <div class="kpi-value text-success" id="kpi-bunching-status">STABLE</div>
+                            <span class="kpi-sub">Corridor regularity status</span>
+                        </div>
+                    </div>
+
+                    <!-- Split View: Chart + Table -->
+                    <div class="grid-split">
+                        <div class="card chart-card">
+                            <div class="card-header">
+                                <div>
+                                    <h3 class="card-title">Corridor Bunching Risk Profile</h3>
+                                    <p class="card-desc">Average headway irregularity probability per corridor</p>
+                                </div>
+                                <span class="badge badge-orange">Risk Profile</span>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="chart-bunching-risk"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="card table-card">
+                            <div class="card-header">
+                                <div>
+                                    <h3 class="card-title">Headway Telemetry & Spacing Status</h3>
+                                    <p class="card-desc">Live spacing monitoring and arrival gap telemetry</p>
+                                </div>
+                                <span class="badge badge-gray" id="bunching-trip-count-badge">0 Trips</span>
+                            </div>
+                            <div class="table-wrapper">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Route</th>
+                                            <th>Class</th>
+                                            <th>Sched. Gap</th>
+                                            <th>Observed Gap</th>
+                                            <th>Delay</th>
+                                            <th>Status</th>
+                                            <th>Advisory</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-bunching-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================== -->
+                <!-- TAB 2: PASSENGER DEMAND PREDICTION MODULE      -->
+                <!-- ============================================== -->
+                <div id="tab-demand" class="tab-pane">
+                    <!-- Compact KPI Strip -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <span class="kpi-label">Total Predicted Demand</span>
+                            <div class="kpi-value text-primary" id="kpi-demand-total">0</div>
+                            <span class="kpi-sub">Next-hour passenger volume</span>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-label">Available Seat Capacity</span>
+                            <div class="kpi-value" id="kpi-demand-capacity">0</div>
+                            <span class="kpi-sub">Scheduled active fleet seats</span>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-label">Net Capacity Shortage</span>
+                            <div class="kpi-value" id="kpi-demand-shortage">0</div>
+                            <span class="kpi-sub">Unmet passenger volume</span>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-label">Capacity Deficit Corridors</span>
+                            <div class="kpi-value text-warning" id="kpi-demand-bottlenecks">0</div>
+                            <span class="kpi-sub">Routes exceeding available capacity</span>
+                        </div>
+                    </div>
+
+                    <!-- Split View: Grouped Bar Chart + Table -->
+                    <div class="grid-split">
+                        <div class="card chart-card">
+                            <div class="card-header">
+                                <div>
+                                    <h3 class="card-title">Demand vs Seat Capacity</h3>
+                                    <p class="card-desc">Next-hour passenger demand compared with scheduled capacity</p>
+                                </div>
+                                <span class="badge badge-orange">Demand Forecast</span>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="chart-demand-capacity"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="card table-card">
+                            <div class="card-header">
+                                <div>
+                                    <h3 class="card-title">Corridor Capacity Balance</h3>
+                                    <p class="card-desc">Bottlenecks identified where demand exceeds capacity</p>
+                                </div>
+                                <span class="badge badge-gray" id="demand-calendar-flag">Regular Operations</span>
+                            </div>
+                            <div class="table-wrapper">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Route</th>
+                                            <th>Class</th>
+                                            <th>Total Seats</th>
+                                            <th>Pred. Demand</th>
+                                            <th>Shortage</th>
+                                            <th>Utilization</th>
+                                            <th>Operational Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-demand-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================== -->
+                <!-- TAB 3: FLEET ALLOCATION MODULE                 -->
+                <!-- ============================================== -->
+                <div id="tab-allocation" class="tab-pane">
+                    <!-- Compact KPI Strip -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <span class="kpi-label">Deficit Corridors</span>
+                            <div class="kpi-value text-danger" id="kpi-alloc-deficits">0</div>
+                            <span class="kpi-sub">Routes requiring extra buses</span>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-label">Surplus Buses to Spare</span>
+                            <div class="kpi-value text-primary" id="kpi-alloc-surplus">0</div>
+                            <span class="kpi-sub">Available on underutilized routes</span>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-label">Feasible Bus Transfers</span>
+                            <div class="kpi-value text-success" id="kpi-alloc-feasible">0</div>
+                            <span class="kpi-sub">Route-to-route + Depot reserves</span>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-label">Passenger Capacity Relieved</span>
+                            <div class="kpi-value text-primary" id="kpi-alloc-relieved">0</div>
+                            <span class="kpi-sub">Deficits resolved by reallocation</span>
+                        </div>
+                    </div>
+
+                    <!-- Split View: Two Dedicated Tables for Deficit and Surplus (No balanced clutter!) -->
+                    <div class="grid-split mb-4">
+                        <!-- Left Table: Deficit Corridors -->
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <h3 class="card-title">1. Deficit Corridors (Require Reinforcement)</h3>
+                                    <p class="card-desc">Routes where passenger volume exceeds seating capacity</p>
+                                </div>
+                                <span class="badge badge-danger">Capacity Deficit</span>
+                            </div>
+                            <div class="table-wrapper">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Route ID</th>
+                                            <th>Corridor Name</th>
+                                            <th>Class</th>
+                                            <th>Operating Fleet</th>
+                                            <th>Pred. Demand</th>
+                                            <th>Shortage</th>
+                                            <th>Extra Buses</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-deficit-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Right Table: Surplus Corridors -->
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <h3 class="card-title">2. Surplus Corridors (Available to Spare)</h3>
+                                    <p class="card-desc">Routes where demand can be seated with fewer buses</p>
+                                </div>
+                                <span class="badge badge-green">Surplus Available</span>
+                            </div>
+                            <div class="table-wrapper">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Route ID</th>
+                                            <th>Corridor Name</th>
+                                            <th>Class</th>
+                                            <th>Operating Fleet</th>
+                                            <th>Pred. Demand</th>
+                                            <th>Min Service</th>
+                                            <th>Surplus to Spare</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-surplus-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Automated Reallocation Directives Table -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <div>
+                                <h3 class="card-title">Automated Fleet Reallocation Directives</h3>
+                                <p class="card-desc">
+                                    Transfers surplus buses from low-demand routes or standby depot reserves to deficit corridors while maintaining minimum service rules.
+                                </p>
+                            </div>
+                            <span class="badge badge-orange">Automated Dispatch</span>
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Directive ID</th>
+                                        <th>Deficit Route (Destination)</th>
+                                        <th>Passenger Shortage</th>
+                                        <th>Donor Source</th>
+                                        <th>Bus Type</th>
+                                        <th>Dispatch Feasibility</th>
+                                        <th>Operational Rationale</th>
+                                        <th>Controller Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-allocation-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Link to Manual What-If Simulator -->
+                    <div style="display: flex; justify-content: flex-end; align-items: center; gap: 0.75rem; padding: 0.5rem 0.25rem;">
+                        <span style="font-size: 0.76rem; color: var(--text-muted);">Need to handle an ad-hoc breakdown or sudden surge manually?</span>
+                        <button class="btn btn-secondary btn-sm" onclick="switchToManualWhatIf()">
+                            Open Manual Emergency Reallocation in What-If Tab &rarr;
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ============================================== -->
+                <!-- TAB 4: WHAT-IF ANALYSIS (SEPARATE TAB)         -->
+                <!-- ============================================== -->
+                <div id="tab-what-if" class="tab-pane">
+                    <div class="card scenario-card">
+                        <div class="card-header">
+                            <div>
+                                <h3 class="card-title">What-If & Emergency Scenario Simulator</h3>
+                                <p class="card-desc">Simulate operational disruptions, breakdowns, and manual emergency requests in real time.</p>
+                            </div>
+                            <span class="badge badge-orange">Simulation Mode</span>
+                        </div>
+
+                        <!-- Scenario Sub-Navigation -->
+                        <div class="scenario-controls">
+                            <div class="scenario-nav">
+                                <button class="scenario-tab active" data-scenario="breakdown">A. Sudden Bus Breakdown</button>
+                                <button class="scenario-tab" data-scenario="booth_request">B. Booth Emergency Request</button>
+                                <button class="scenario-tab" data-scenario="manual_allocation">C. Manual Bus Reallocation</button>
+                                <button class="scenario-tab" data-scenario="vip_traffic">D. VIP / Traffic Impact</button>
+                                <button class="scenario-tab" data-scenario="constrained_routes">E. Constrained Routes Audit</button>
+                            </div>
+
+                            <!-- Form: Manual Emergency Allocation -->
+                            <div id="scenario-form-manual_allocation" class="scenario-form">
+                                <div class="form-row">
+                                    <div class="form-col" style="flex: 1.5;">
+                                        <label>Select Source Fleet (Surplus Route or Standby Depot)</label>
+                                        <select id="manual-source-select" class="form-control"></select>
+                                    </div>
+                                    <div class="form-col" style="flex: 1.5;">
+                                        <label>Select Emergency Destination Route</label>
+                                        <select id="manual-target-select" class="form-control"></select>
+                                    </div>
+                                    <div class="form-col" style="flex: 0.8;">
+                                        <label>Buses to Shift</label>
+                                        <select id="manual-bus-count" class="form-control">
+                                            <option value="1" selected>1 Bus</option>
+                                            <option value="2">2 Buses</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-col" style="flex: 1.5;">
+                                        <label>Operator Reason / Notes</label>
+                                        <input type="text" id="manual-operator-notes" class="form-control" placeholder="e.g., Sudden terminal crowd or breakdown relief">
+                                    </div>
+                                    <div class="form-col btn-col">
+                                        <button id="btn-manual-allocate" class="btn btn-primary" onclick="executeManualAllocation()">
+                                            Validate & Execute Shift
+                                        </button>
+                                    </div>
+                                </div>
+                                <div id="manual-allocation-result" style="display: none; margin-top: 1rem;" class="scenario-result-box">
+                                    <div class="scenario-result-header">
+                                        <strong id="manual-result-title">Dispatch Status</strong>
+                                        <span class="sim-notice" id="manual-result-time"></span>
+                                    </div>
+                                    <div class="scenario-result-content" id="manual-result-text"></div>
+                                </div>
+                            </div>
+
+                            <!-- Form: Breakdown -->
+                            <div id="scenario-form-breakdown" class="scenario-form active">
+                                <div class="form-row">
+                                    <div class="form-col">
+                                        <label>Affected Route</label>
+                                        <select id="sim-route-breakdown" class="form-control"></select>
+                                    </div>
+                                    <div class="form-col">
+                                        <label>Broken Down Bus Type</label>
+                                        <select id="sim-bustype-breakdown" class="form-control">
+                                            <option value="Normal">Normal City / Seater</option>
+                                            <option value="AC">Intercity AC Coach</option>
+                                            <option value="Sleeper">Intercity Sleeper</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-col">
+                                        <label>Disabled Bus Count</label>
+                                        <input type="number" id="sim-count-breakdown" class="form-control" value="1" min="1" max="3">
+                                    </div>
+                                    <div class="form-col btn-col">
+                                        <button class="btn btn-primary" onclick="simulateScenario('breakdown')">Evaluate Replacement</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Form: Booth Request -->
+                            <div id="scenario-form-booth_request" class="scenario-form">
+                                <div class="form-row">
+                                    <div class="form-col">
+                                        <label>Terminal / Corridor</label>
+                                        <select id="sim-route-booth" class="form-control"></select>
+                                    </div>
+                                    <div class="form-col">
+                                        <label>Stranded Passengers</label>
+                                        <input type="number" id="sim-pax-booth" class="form-control" value="45" min="10" max="250">
+                                    </div>
+                                    <div class="form-col">
+                                        <label>Required Bus Type</label>
+                                        <select id="sim-bustype-booth" class="form-control">
+                                            <option value="Normal">Normal</option>
+                                            <option value="AC">AC</option>
+                                            <option value="Sleeper">Sleeper</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-col btn-col">
+                                        <button class="btn btn-primary" onclick="simulateScenario('booth_request')">Simulate Emergency Dispatch</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Form: VIP / Traffic -->
+                            <div id="scenario-form-vip_traffic" class="scenario-form">
+                                <div class="form-row">
+                                    <div class="form-col">
+                                        <label>Restricted Area Corridor</label>
+                                        <select id="sim-route-vip" class="form-control"></select>
+                                    </div>
+                                    <div class="form-col">
+                                        <label>Estimated Traffic Delay Surge</label>
+                                        <select id="sim-delay-vip" class="form-control">
+                                            <option value="1.25">+25% Delay (Moderate Congestion)</option>
+                                            <option value="1.50" selected>+50% Delay (VIP Movement / Diversion)</option>
+                                            <option value="2.00">+100% Delay (Severe Gridlock)</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-col btn-col">
+                                        <button class="btn btn-primary" onclick="simulateScenario('vip_traffic')">Simulate Traffic Pressure</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Form: Constrained Routes -->
+                            <div id="scenario-form-constrained_routes" class="scenario-form">
+                                <div class="form-row">
+                                    <div class="form-col">
+                                        <label>Investigate Corridor Constraints</label>
+                                        <select id="sim-route-constrained" class="form-control"></select>
+                                    </div>
+                                    <div class="form-col btn-col">
+                                        <button class="btn btn-primary" onclick="simulateScenario('constrained_routes')">Audit Operational Barriers</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Scenario Result Box -->
+                            <div id="scenario-result-box" class="scenario-result-box" style="display:none;">
+                                <div class="scenario-result-header">
+                                    <span class="badge badge-orange" id="sim-result-badge">Simulation Result</span>
+                                    <span class="sim-notice">Simulated Scenario — Historical models and datasets remain isolated.</span>
+                                </div>
+                                <div id="sim-result-content" class="scenario-result-content"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/static/js/charts.js?v=3.1"></script>
+    <script src="/static/js/app.js?v=3.1"></script>
+</body>
+</html>
